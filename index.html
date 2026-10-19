@@ -1294,16 +1294,19 @@ function printPlayerCard() {
   }
   if (!currentRows) currentRows = `<tr><td colspan="3" style="color:#888">Δεν υπάρχουν εγγραφές</td></tr>`;
 
+  // Current season totals
+  const curCharged = charges.reduce((s,c) => s + (c.amount||0), 0);
+  const curPaid    = payments.reduce((s,p) => s + (p.amount||0), 0);
+  const curBal     = curPaid - curCharged;
+
   // History section from Firestore cache (already loaded in modal)
   const histEl = document.getElementById('pc-history');
   const histLoadEl = document.getElementById('pc-history-loading');
   let historyRows = '';
-  let grandTotal = 0;
-  let totalCount = 0;
+  let histTotal = 0;
+  let histCount = 0;
 
-  // Re-parse from DOM since we have it
   if (histEl && histEl.style.display !== 'none') {
-    // Parse season blocks from DOM
     const seasonDivs = histEl.querySelectorAll('div[style*="margin-bottom:12px"]');
     seasonDivs.forEach(div => {
       const titleEl = div.querySelector('div');
@@ -1315,16 +1318,18 @@ function printPlayerCard() {
         if (tds.length >= 3) {
           const date = tds[0].textContent.trim();
           const desc = tds[1].textContent.trim();
-          const amt = tds[2].textContent.trim();
+          const amt  = tds[2].textContent.trim();
           historyRows += `<tr><td style="white-space:nowrap;width:65px">${date}</td><td>${desc}</td><td style="text-align:right;white-space:nowrap;font-weight:600;color:#16a34a">${amt}</td></tr>`;
           const amtNum = parseFloat(amt.replace('+','').replace('€',''));
-          if (!isNaN(amtNum)) { grandTotal += amtNum; totalCount++; }
+          if (!isNaN(amtNum)) { histTotal += amtNum; histCount++; }
         }
       });
     });
   } else {
     historyRows = `<tr><td colspan="3" style="color:#888">${histLoadEl ? histLoadEl.textContent : 'Δεν υπάρχει ιστορικό'}</td></tr>`;
   }
+
+  const grandTotal = histTotal + curBal;
 
   const _td = new Date();
   const today = String(_td.getDate()).padStart(2,'0')+'/'+String(_td.getMonth()+1).padStart(2,'0')+'/'+String(_td.getFullYear()).slice(-2);
@@ -1346,13 +1351,12 @@ function printPlayerCard() {
   td { padding:4px 8px; border-bottom:1px solid #f3f4f6; vertical-align:top; }
   td:first-child { width:65px; white-space:nowrap; color:#555; }
   td:last-child { width:60px; text-align:right; white-space:nowrap; }
-  .total-box { background:#f0f0ff; border-radius:6px; padding:10px 14px; text-align:center; margin-top:12px; font-size:13px; }
-  .total-box b { color:#6366f1; font-size:18px; }
+  .total-box { background:#f0f0ff; border-radius:6px; padding:12px 14px; margin-top:12px; font-size:12px; display:flex; justify-content:center; gap:24px; flex-wrap:wrap; }
+  .total-item { text-align:center; }
+  .total-item .lbl { color:#666; font-size:11px; margin-bottom:2px; }
+  .total-item .val { font-weight:700; font-size:16px; }
   .footer { margin-top:16px; font-size:10px; color:#aaa; text-align:right; border-top:1px solid #eee; padding-top:6px; }
-  @media print {
-    body{padding:8px;}
-    @page { margin:12mm; size: A4; }
-  }
+  @media print { body{padding:8px;} @page { margin:12mm; size: A4; } }
 </style>
 </head>
 <body>
@@ -1367,6 +1371,11 @@ function printPlayerCard() {
 <div class="card">
   <div class="section-title">💰 Τρέχουσα σεζόν — Χρεώσεις & Πληρωμές</div>
   <table><tbody>${currentRows}</tbody></table>
+  ${(curCharged > 0 || curPaid > 0) ? `<div style="margin-top:8px;padding-top:6px;border-top:1px solid #e5e7eb;font-size:11px;color:#555;text-align:right">
+    Χρεώσεις: <b style="color:#dc2626">-${curCharged.toFixed(0)}€</b> &nbsp;
+    Πληρωμές: <b style="color:#16a34a">+${curPaid.toFixed(0)}€</b> &nbsp;
+    Υπόλοιπο: <b style="color:${curBal>=0?'#16a34a':'#dc2626'}">${curBal>=0?'+':''}${curBal.toFixed(0)}€</b>
+  </div>` : ''}
 </div>
 
 <div class="card">
@@ -1374,7 +1383,22 @@ function printPlayerCard() {
   <table><tbody>${historyRows}</tbody></table>
 </div>
 
-${grandTotal > 0 ? `<div class="total-box">Σύνολο πληρωμών: <b>${grandTotal.toFixed(0)}€</b> σε <b>${totalCount}</b> εγγραφές</div>` : ''}
+<div class="total-box">
+  <div class="total-item">
+    <div class="lbl">Ιστορικό</div>
+    <div class="val" style="color:#6366f1">${histTotal.toFixed(0)}€</div>
+  </div>
+  <div style="font-size:20px;line-height:40px;color:#ccc">+</div>
+  <div class="total-item">
+    <div class="lbl">Τρέχουσα σεζόν</div>
+    <div class="val" style="color:${curBal>=0?'#16a34a':'#dc2626'}">${curBal>=0?'+':''}${curBal.toFixed(0)}€</div>
+  </div>
+  <div style="font-size:20px;line-height:40px;color:#ccc">=</div>
+  <div class="total-item">
+    <div class="lbl">Γενικό σύνολο</div>
+    <div class="val" style="color:${grandTotal>=0?'#16a34a':'#dc2626'};font-size:20px">${grandTotal>=0?'+':''}${grandTotal.toFixed(0)}€</div>
+  </div>
+</div>
 
 <div class="footer">Titans Basketball · Εκτύπωση ${today}</div>
 <script>window.onload=()=>{window.print();}<\/script>
