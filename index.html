@@ -263,7 +263,6 @@ tr:hover td { background: rgba(255,255,255,.02); }
   }
   .stat-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
   .page-header { flex-direction: column !important; gap: 10px !important; align-items: flex-start !important; }
-  #page-dashboard > div[style] { display: flex !important; flex-direction: column !important; gap: 12px !important; }
   .card { overflow-x: auto !important; padding: 12px !important; }
   table { font-size: 12px !important; min-width: 500px !important; }
   th, td { padding: 7px 6px !important; }
@@ -306,17 +305,14 @@ tr:hover td { background: rgba(255,255,255,.02); }
       </div>
     </div>
     <nav>
-      <div class="nav-item active" onclick="showPage('dashboard')">
-        <span class="nav-icon">📊</span><span>Dashboard</span>
+      <div class="nav-item active" onclick="showPage('payments')">
+        <span class="nav-icon">💰</span><span>Πληρωμές</span>
       </div>
       <div class="nav-item" onclick="showPage('players')">
         <span class="nav-icon">👥</span><span>Παίκτες</span>
       </div>
       <div class="nav-item" onclick="showPage('games')">
         <span class="nav-icon">🏆</span><span>Αγώνες</span>
-      </div>
-      <div class="nav-item" onclick="showPage('payments')">
-        <span class="nav-icon">💰</span><span>Πληρωμές</span>
       </div>
       <div class="nav-item" onclick="showPage('debts')">
         <span class="nav-icon">📋</span><span>Χρέη</span>
@@ -328,50 +324,6 @@ tr:hover td { background: rgba(255,255,255,.02); }
   </div>
 
   <div class="main">
-    <!-- DASHBOARD -->
-    <div class="page active" id="page-dashboard">
-      <div class="page-header">
-        <h2>Dashboard</h2>
-        <p>Επισκόπηση ομάδας</p>
-      </div>
-      <div class="stat-grid">
-        <div class="stat-card">
-          <div class="icon">👥</div>
-          <div class="val" id="stat-players">0</div>
-          <div class="lbl">Ενεργοί παίκτες</div>
-          <div class="accent-bar" style="background:var(--blue)"></div>
-        </div>
-        <div class="stat-card">
-          <div class="icon">🏆</div>
-          <div class="val" id="stat-games">0</div>
-          <div class="lbl">Αγώνες</div>
-          <div class="accent-bar" style="background:var(--yellow)"></div>
-        </div>
-        <div class="stat-card">
-          <div class="icon">💵</div>
-          <div class="val" id="stat-collected">0€</div>
-          <div class="lbl">Ταμείο</div>
-          <div class="accent-bar" style="background:var(--green)"></div>
-        </div>
-        <div class="stat-card">
-          <div class="icon">⚠️</div>
-          <div class="val" id="stat-debts">0€</div>
-          <div class="lbl">Χρωστούμενα</div>
-          <div class="accent-bar" style="background:var(--red)"></div>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-        <div class="card">
-          <div class="card-title">Τελευταίοι αγώνες</div>
-          <div id="recent-games"><div class="empty-state"><div class="emoji">🏀</div>Δεν υπάρχουν αγώνες ακόμα</div></div>
-        </div>
-        <div class="card">
-          <div class="card-title">Top χρεώστες</div>
-          <div id="top-debtors"><div class="empty-state"><div class="emoji">✅</div>Όλοι έχουν πληρώσει!</div></div>
-        </div>
-      </div>
-    </div>
-
     <!-- PLAYERS -->
     <div class="page" id="page-players">
       <div class="page-header" style="display:flex;align-items:center;justify-content:space-between">
@@ -427,7 +379,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
     </div>
 
     <!-- PAYMENTS -->
-    <div class="page" id="page-payments">
+    <div class="page active" id="page-payments">
       <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
         <div>
           <h2>Πληρωμές & Έξοδα</h2>
@@ -440,6 +392,40 @@ tr:hover td { background: rgba(255,255,255,.02); }
           <button class="btn btn-secondary" onclick="openSingleChargeModal()">➕ Χρέωση Παίκτη</button>
           <button class="btn btn-primary" onclick="openPaymentModal()">+ Από παίκτη</button>
         </div>
+      </div>
+
+      <!-- Dashboard (ενσωματωμένο) -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="icon">👥</div>
+          <div class="val" id="stat-players">0</div>
+          <div class="lbl">Ενεργοί παίκτες</div>
+          <div class="accent-bar" style="background:var(--blue)"></div>
+        </div>
+        <div class="stat-card">
+          <div class="icon">🏆</div>
+          <div class="val" id="stat-games">0</div>
+          <div class="lbl">Αγώνες</div>
+          <div class="accent-bar" style="background:var(--yellow)"></div>
+        </div>
+        <div class="stat-card">
+          <div class="icon">💵</div>
+          <div class="val" id="stat-collected">0€</div>
+          <div class="lbl">Ταμείο</div>
+          <div class="accent-bar" style="background:var(--green)"></div>
+        </div>
+        <div class="stat-card">
+          <div class="icon">⚠️</div>
+          <div class="val" id="stat-debts">0€</div>
+          <div class="lbl">Χρωστούμενα</div>
+          <div class="accent-bar" style="background:var(--red)"></div>
+        </div>
+      </div>
+      <div style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-title">Top χρεώστες</div>
+        <div id="top-debtors"><div class="empty-state"><div class="emoji">✅</div>Όλοι έχουν πληρώσει!</div></div>
+      </div>
       </div>
 
       <!-- Tabs -->
@@ -968,7 +954,6 @@ function showPage(name) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
   event.currentTarget.classList.add('active');
-  if (name === 'dashboard') renderDashboard();
   if (name === 'players') renderPlayers();
   if (name === 'games') renderGames();
   if (name === 'payments') { renderPayments(); renderChargesTable(); }
@@ -980,6 +965,8 @@ async function loadAll() {
   await _loadAll();
   renderDashboard();
   renderPlayers();
+  renderPayments();
+  renderChargesTable();
 }
 
 // ─── HELPERS ─────────────────────────────────────────────────────
@@ -1054,23 +1041,6 @@ function renderDashboard() {
   document.getElementById('stat-games').textContent = games.length;
   document.getElementById('stat-collected').textContent = (tamio >= 0 ? '+' : '') + tamio.toFixed(0) + '€';
   document.getElementById('stat-debts').textContent = totalDebts.toFixed(0) + '€';
-
-  // Recent games
-  const recentG = [...games].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 4);
-  const rgEl = document.getElementById('recent-games');
-  if (!recentG.length) {
-    rgEl.innerHTML = '<div class="empty-state"><div class="emoji">🏀</div>Δεν υπάρχουν αγώνες ακόμα</div>';
-  } else {
-    rgEl.innerHTML = recentG.map(g => `
-      <div class="debt-row">
-        <div class="debt-avatar">${g.type === 'κύπελλο' ? '🥇' : g.type === 'δελτίο' ? '📄' : '🏆'}</div>
-        <div class="debt-info">
-          <div class="debt-name">vs ${g.opponent}</div>
-          <div class="debt-detail">${fmtDate(g.date)} · ${g.venue || 'Άγνωστο γήπεδο'}</div>
-        </div>
-        <div>${typeLabel(g.type)}</div>
-      </div>`).join('');
-  }
 
   // Top debtors
   const debtors = allPlayers.map(p => ({ ...p, bal: getBalance(p.id) }))
@@ -1984,7 +1954,7 @@ async function deleteCharge(id) {
 
 function sortPayments(field) {
   if (_paySort.field === field) _paySort.dir *= -1;
-  else { _paySort.field = field; _paySort.dir = -1; }
+  else { _paySort.field = field; _paySort.dir = field === 'name' ? 1 : -1; }
   renderPayments();
 }
 
@@ -2024,7 +1994,7 @@ function renderPayments() {
       av = ap?.name || a.expenseTo || '';
       bv = bp?.name || b.expenseTo || '';
     }
-    return av < bv ? _paySort.dir : av > bv ? -_paySort.dir : 0;
+    return av < bv ? -_paySort.dir : av > bv ? _paySort.dir : 0;
   });
 
   // Summary bar
