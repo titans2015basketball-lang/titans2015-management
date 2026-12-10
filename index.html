@@ -421,12 +421,6 @@ tr:hover td { background: rgba(255,255,255,.02); }
           <div class="accent-bar" style="background:var(--red)"></div>
         </div>
       </div>
-      <div style="margin-bottom:20px">
-      <div class="card">
-        <div class="card-title">Top χρεώστες</div>
-        <div id="top-debtors"><div class="empty-state"><div class="emoji">✅</div>Όλοι έχουν πληρώσει!</div></div>
-      </div>
-      </div>
 
       <!-- Tabs -->
       <div style="display:flex;gap:0;margin-bottom:16px;border-bottom:2px solid var(--border)">
@@ -1041,24 +1035,6 @@ function renderDashboard() {
   document.getElementById('stat-games').textContent = games.length;
   document.getElementById('stat-collected').textContent = (tamio >= 0 ? '+' : '') + tamio.toFixed(0) + '€';
   document.getElementById('stat-debts').textContent = totalDebts.toFixed(0) + '€';
-
-  // Top debtors
-  const debtors = allPlayers.map(p => ({ ...p, bal: getBalance(p.id) }))
-    .filter(p => p.bal < 0).sort((a, b) => a.bal - b.bal).slice(0, 5);
-  const tdEl = document.getElementById('top-debtors');
-  if (!debtors.length) {
-    tdEl.innerHTML = '<div class="empty-state"><div class="emoji">✅</div>Όλοι έχουν πληρώσει!</div>';
-  } else {
-    tdEl.innerHTML = debtors.map(p => `
-      <div class="debt-row">
-        <div class="debt-avatar">${initials(p.name)}</div>
-        <div class="debt-info">
-          <div class="debt-name">${p.name}</div>
-          <div class="debt-detail">#${p.jersey || '–'}</div>
-        </div>
-        <div class="debt-amount" style="color:var(--red)">${Math.abs(p.bal).toFixed(0)}€</div>
-      </div>`).join('');
-  }
 }
 
 // ─── PLAYERS ─────────────────────────────────────────────────────
